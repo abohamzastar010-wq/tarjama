@@ -5,13 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ترجمة</title>
 <meta name="theme-color" content="#191919">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%3E%3Crect%20width=%22512%22%20height=%22512%22%20rx=%22112%22%20fill=%22%230f6b66%22/%3E%3Ctext%20x=%22204%22%20y=%22330%22%20font-family=%22DejaVu%20Sans,Segoe%20UI,Arial,sans-serif%22%20font-weight=%22700%22%20font-size=%22250%22%20fill=%22%23f7f2e8%22%20text-anchor=%22middle%22%3EA%3C/text%3E%3Ctext%20x=%22362%22%20y=%22314%22%20font-family=%22Noto%20Kufi%20Arabic,Noto%20Naskh%20Arabic,Tahoma,sans-serif%22%20font-weight=%22700%22%20font-size=%22268%22%20fill=%22%23f7f2e8%22%20text-anchor=%22middle%22%3E%D8%B9%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="application-name" content="ترجمة">
+<meta name="apple-mobile-web-app-title" content="ترجمة">
 <style>
 :root{--cream:#f7f2e8;--card:#fff;--ink:#1d1d1b;--muted:#8b8578;--teal:#0f6b66;--teal-soft:#e3efed;--line:#e8e1d4;--dark:#191919;--red:#a8322b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,sans-serif}
 body{overscroll-behavior:none}
 .wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
-.hero{background:var(--dark);color:#fff;border-radius:22px;padding:18px 22px}
+.hero{background:var(--dark);color:#fff;border-radius:22px;padding:18px 20px;display:flex;align-items:center;gap:14px}
+.mark{width:54px;height:54px;flex:0 0 54px;display:block}
+.mark svg{width:100%;height:100%;display:block}
+.ht{flex:1;min-width:0}
 .hero h1{font-size:40px;margin:0;line-height:1.15}
 .hero p{margin:6px 0 0;font-size:15px;color:#cbc3b4}
 .langbar{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:stretch;margin-top:14px}
@@ -64,6 +72,10 @@ textarea::placeholder{color:#b6ae9e}
 .row .nat{font-size:13px;color:var(--muted)}
 .row.on .nm{color:var(--teal)}
 .row.on .nat{color:var(--teal)}
+.errbox{margin-top:10px;background:#fbecea;border:1px solid #e8c3bd;color:#7d2b23;border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.6}
+.errbox .errv{font-weight:700}
+.errbox .errd{font-family:ui-monospace,monospace;font-size:11px;color:#9a5a52;margin-top:4px;word-break:break-word;direction:ltr;text-align:left}
+.errbox .errh{font-size:12.5px;color:#8a5a52;margin-top:6px}
 .warnbox{margin-top:10px;background:#fdf2e6;border:1px solid #f0d9bd;color:#8a5a1d;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.6}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .18s;z-index:30}
 .toast.on{opacity:1}
@@ -72,8 +84,8 @@ textarea::placeholder{color:#b6ae9e}
 <body>
 <div class="wrap">
   <header class="hero">
-    <h1>ترجمة</h1>
-    <p>اكتب أو الصق النص، اختار اللغة، وطلع الترجمة</p>
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f6b66"/><text x="204" y="330" font-family="DejaVu Sans,Segoe UI,Arial,sans-serif" font-weight="700" font-size="250" fill="#f7f2e8" text-anchor="middle">A</text><text x="362" y="314" font-family="Noto Kufi Arabic,Noto Naskh Arabic,Tahoma,sans-serif" font-weight="700" font-size="268" fill="#f7f2e8" text-anchor="middle">ع</text></svg></span>
+    <div class="ht"><h1>ترجمة</h1><p>اكتب أو الصق النص، اختار اللغة، وطلع الترجمة</p></div>
   </header>
 
   <div class="langbar">
@@ -252,8 +264,20 @@ function engineGoogle2(text,sl,tl){
     return {text:out,detected:det,eng:"google"};
   });
 }
+function guessLang(t){
+  if(/[\u0600-\u06FF]/.test(t))return "ar";
+  if(/[\u0400-\u04FF]/.test(t))return "ru";
+  if(/[\u4E00-\u9FFF]/.test(t))return "zh-CN";
+  if(/[\u3040-\u30FF]/.test(t))return "ja";
+  if(/[\uAC00-\uD7AF]/.test(t))return "ko";
+  if(/[\u0900-\u097F]/.test(t))return "hi";
+  if(/[\u0E00-\u0E7F]/.test(t))return "th";
+  if(/[\u0590-\u05FF]/.test(t))return "he";
+  return "en";
+}
 function engineMyMemory(text,sl,tl){
-  if(sl==="auto")return Promise.reject(new Error("mymemory needs source"));
+  var guessed=false;
+  if(sl==="auto"){sl=guessLang(text);guessed=true}
   var pieces=[],cur="";
   text.split(/(\s+)/).forEach(function(w){
     if(cur&&(cur.length+w.length)>420){pieces.push(cur);cur=w}else cur+=w;
@@ -262,38 +286,48 @@ function engineMyMemory(text,sl,tl){
   var out="";
   var i=0;
   function next(){
-    if(i>=pieces.length)return Promise.resolve({text:out,detected:null,eng:"mymemory"});
-    var p=pieces[i++];
-    if(!p.trim()){out+=p;return next()}
-    var u=MM+"?q="+encodeURIComponent(p)+"&langpair="+encodeURIComponent(sl+"|"+tl);
-    return ft(u,{},20000).then(function(r){if(!r.ok)throw new Error("mm "+r.status);return r.json()})
+    if(i>=pieces.length)return Promise.resolve({text:out,detected:null,eng:"mymemory",guessed:guessed,guessedLang:guessed?sl:null});
+    var pc=pieces[i++];
+    if(!pc.trim()){out+=pc;return next()}
+    var u=MM+"?q="+encodeURIComponent(pc)+"&langpair="+encodeURIComponent(sl+"|"+tl);
+    return ft(u,{},20000).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
     .then(function(j){
       var t=j&&j.responseData&&j.responseData.translatedText;
-      if(!t||/^MYMEMORY WARNING/i.test(t))throw new Error("mm quota");
+      if(!t||/^MYMEMORY WARNING/i.test(t))throw new Error("empty");
       out+=t;return next();
     });
   }
   return next();
 }
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function shortErr(err){
+  var m=String(err&&err.message||err||"");
+  if(/Failed to fetch|NetworkError|Load failed|NetworkError when/i.test(m))return "network";
+  if(/abort/i.test(m))return "timeout";
+  if(/empty/i.test(m))return "empty";
+  return m.slice(0,32);
+}
 
 /* one chunk through the engine chain: google, one retry, google mirror, mymemory */
 function translateCore(core,sl,tl){
-  var last=null,googleFailed=false;
-  function tryOne(fn){
-    return fn(core,sl,tl).catch(function(err){
-      last=err;if(fn!==engineMyMemory)googleFailed=true;return null;
+  var log=[];
+  function tryOne(fn,name){
+    return fn(core,sl,tl).then(function(r){
+      log.push(name+": ok");
+      return r;
+    },function(err){
+      log.push(name+": "+shortErr(err));
+      return null;
     });
   }
-  return tryOne(engineGoogle)
-  .then(function(r){return r||sleep(1100).then(function(){return tryOne(engineGoogle)})})
-  .then(function(r){return r||tryOne(engineGoogle2)})
-  .then(function(r){return r||sleep(350).then(function(){return tryOne(engineMyMemory)})})
+  return tryOne(engineGoogle,"google")
+  .then(function(r){return r||sleep(900).then(function(){return tryOne(engineGoogle,"google-retry")})})
+  .then(function(r){return r||tryOne(engineGoogle2,"google-mirror")})
+  .then(function(r){return r||tryOne(engineMyMemory,"mymemory")})
   .then(function(r){
-    if(r)return r;
+    if(r){r.log=log.join(" \u00b7 ");return r}
     var e=new Error("all engines failed");
-    e.googleFailed=googleFailed;
-    e.last=last?String(last.message||last):"";
+    e.log=log.join(" \u00b7 ");
     throw e;
   });
 }
@@ -314,10 +348,10 @@ function chunkText(text,limit){
 }
 function translateAll(text,sl,tl,onStep){
   var parts=chunkText(text,4200);
-  var out="",det=null,eng=null;
+  var out="",det=null,eng=null,guessed=false,guessedLang=null,log="";
   var i=0;
   function next(){
-    if(i>=parts.length)return Promise.resolve({text:out,detected:det,eng:eng});
+    if(i>=parts.length)return Promise.resolve({text:out,detected:det,eng:eng,guessed:guessed,guessedLang:guessedLang,log:log});
     var raw=parts[i],tail=(raw.match(/\s*$/)||[""])[0];
     var core=raw.slice(0,raw.length-tail.length);
     if(onStep)onStep(i+1,parts.length);
@@ -326,6 +360,8 @@ function translateAll(text,sl,tl,onStep){
     return translateCore(core,sl,tl).then(function(r){
       if(!eng)eng=r.eng; else if(eng!==r.eng)eng="mixed";
       if(r.detected&&!det)det=r.detected;
+      if(r.guessed&&!guessed){guessed=true;guessedLang=r.guessedLang}
+      if(r.log)log=r.log;
       out+=r.text.replace(/\s+$/,"")+tail;
       return next();
     });
@@ -334,15 +370,54 @@ function translateAll(text,sl,tl,onStep){
 }
 
 /* ---------- translate ---------- */
+var LETTER=/[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u0E00-\u0E7F\u0F00-\u0FFF\u1000-\u109F\u10A0-\u10FF\u1200-\u137F\u1780-\u17FF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+
+function classifyInput(t){
+  var s2=t.trim();
+  if(!s2)return "empty";
+  var parts=s2.split(/\s+/).filter(Boolean);
+  var urlish=parts.every(function(p){
+    p=p.replace(/[.,;:!?\u060c\u061b)\u00bb]+$/,"");
+    return /^(https?:\/\/|www\.)/i.test(p)||/^(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?$/i.test(p);
+  });
+  if(urlish)return "url";
+  if(!LETTER.test(s2))return "nolanguage";
+  return "ok";
+}
+function notice(msg){
+  var d=$("dst");
+  d.value=msg;d.dataset.notice="1";
+  $("checkOut").hidden=true;$("checkOut").className="checkbox";
+}
+function failBox(e){
+  var log=(e&&e.log)||"";
+  var head="الترجمة مش راضية تشتغل.";
+  if(navigator.onLine===false)head="مفيش نت على الجهاز.";
+  else if(/network/.test(log)&&!/ok/.test(log))head="محرك الترجمة مش بيرد من الشبكة دي — الطلب اتفشل قبل ما يوصل للسيرفر.";
+  else if(/HTTP 4\d\d/.test(log))head="السيرفر رفض الطلب.";
+  else if(/HTTP 5\d\d/.test(log))head="السيرفر رجع خطأ.";
+  else if(/timeout/.test(log))head="السيرفر اتأخر ومردش في الوقت.";
+  else if(/empty/.test(log))head="السيرفر رد بترجمة فاضية.";
+  var b=$("checkOut");b.hidden=false;b.className="errbox";b.innerHTML="";
+  var v=document.createElement("div");v.className="errv";v.textContent=head;
+  var dd=document.createElement("div");dd.className="errd";dd.textContent=log||"no detail";
+  var hh=document.createElement("div");hh.className="errh";hh.textContent="لو النت شغال، جرّب تاني بعد دقيقة. ولو فضلت كده، صوّر الشاشة دي وابعتها.";
+  b.appendChild(v);b.appendChild(dd);b.appendChild(hh);
+  hint("فشل — "+head,true);
+}
 function translate(){
   if(st.busy)return;
   var text=$("src").value;
-  if(!text.trim()){hint("اكتب حاجة الأول، أو دوّس على المايك وقولها.",true);$("src").focus();return}
+  var kind=classifyInput(text);
+  if(kind==="empty"){hint("اكتب حاجة الأول، أو دوّس على المايك وقولها.",true);$("src").focus();return}
+  if(kind==="url"){notice("ده لينك، مفيش كلام يترجم. انسخ عنوان الفيديو أو وصفه والصقه هنا.");hint("ده لينك مش كلام. الصق عنوان الفيديو أو وصفه.",true);return}
+  if(kind==="nolanguage"){notice("مفيش كلام هنا — أرقام ورموز بس. اكتب جملة عشان تترجم.");hint("مفيش كلام يترجم في اللي كتبته.",true);return}
   if(text.length>20000){hint("النص طويل جدًا (أكتر من ٢٠ ألف حرف). قسّمه وجرّب تاني.",true);return}
   if(st.from!=="auto"&&st.from===st.to){hint("اللغتين نفس اللغة — غيّر واحدة منهم.",true);return}
   if(navigator.onLine===false){hint("مفيش نت. الترجمة محتاجة اتصال.",true);return}
   st.busy=true;
   var btn=$("goBtn");btn.disabled=true;btn.textContent="بترجم…";
+  var d=$("dst");d.value="";d.dataset.notice="";
   $("checkOut").hidden=true;$("checkOut").className="checkbox";
   hint("بترجم…");
   var t0=Date.now();
@@ -350,23 +425,22 @@ function translate(){
     if(n>1)hint("بترجم الجزء "+i+" من "+n+"…");
   }).then(function(r){
     st.detected=r.detected;
-    $("dst").value=r.text.trim();
+    var out=r.text.trim();
+    var a=text.replace(/\s+/g," ").trim().toLowerCase();
+    var b2=out.replace(/\s+/g," ").trim().toLowerCase();
+    if(!out||b2===a){
+      notice("الترجمة طلعت زي النص بالظبط — يا إما النص ده أصلاً "+nameOf(st.to)+"، يا إما مفيش كلام يترجم. غيّر اللغة أو اكتب جملة كاملة.");
+      hint("مفيش ترجمة — النتيجة زي النص الأصلي.",true);
+      return;
+    }
+    d.value=out;
     var secs=((Date.now()-t0)/1000).toFixed(1);
-    var extra="";
-    if(r.eng==="mymemory")extra=" — بمحرك احتياطي";
-    else if(r.eng==="mixed")extra=" — اتقسمت على أكتر من محرك";
-    hint("خلص في "+secs+" ثانية"+(st.from==="auto"&&r.detected?" — اللغة: "+nameOf(r.detected):"")+extra);
-    if(st.from==="auto"&&r.detected&&r.detected===st.to)hint("النص اللي كتبته أصلاً "+nameOf(st.to)+" — مفيش ترجمة. غيّر اللغة اللي بترجم إليها.",true);
-    if(r.eng==="mymemory"||r.eng==="mixed"){
-      warnbox("الترجمة دي اتعملت بمحرك احتياطي أقل دقة من جوجل، عشان جوجل رفضت الطلب دلوقتي. راجعها كويس قبل ما تستخدمها.");
+    hint("خلص في "+secs+" ثانية"+(st.from==="auto"&&r.detected?" — اللغة: "+nameOf(r.detected):""));
+    if(r.eng!=="google"){
+      warnbox("الترجمة دي اتعملت بمحرك احتياطي (MyMemory) لأن جوجل مردش من الشبكة دي. الجودة أقل، راجعها قبل ما تستخدمها."+(r.guessed?" افترضنا إن اللغة الأصلية "+nameOf(r.guessedLang)+".":""));
     }
   },function(e){
-    var m=String(e&&e.message||e);
-    if(navigator.onLine===false)hint("مفيش نت. الترجمة محتاجة اتصال.",true);
-    else if(e&&e.googleFailed&&st.from==="auto")hint("جوجل رفضت الطلب دلوقتي (استخدام كتير من الشبكة). اختار اللغة الأصلية بدل «كشف تلقائي» وجرّب، أو استنى دقيقة.",true);
-    else if(e&&e.googleFailed)hint("محركات الترجمة مش راضية ترد دلوقتي. استنى دقيقة وجرّب تاني، ولو فضلت كده اتأكد إن النت شغال.",true);
-    else if(/abort/i.test(m))hint("الخدمة اتأخرت في الرد. جرّب تاني، أو قسّم النص.",true);
-    else hint("الترجمة مش راضية تشتغل دلوقتي. جرّب تاني بعد شوية.",true);
+    failBox(e);
   }).then(function(){
     st.busy=false;btn.disabled=false;btn.textContent="ترجم";
   });
@@ -459,7 +533,7 @@ function micStart(){
 function countUp(){$("count").textContent=$("src").value.length}
 function copyOut(){
   var t=$("dst").value;
-  if(!t){toast("مفيش ترجمة تنسخها");return}
+  if(!t||$("dst").dataset.notice){toast("مفيش ترجمة تنسخها");return}
   var ok=function(){toast("اتنقلت ✓")};
   var fail=function(){
     var d=$("dst");d.focus();try{d.setSelectionRange(0,d.value.length)}catch(e){}
