@@ -396,8 +396,8 @@ function checkBack(){
     var orig=$("src").value;
     var score=dice(orig,r.text);
     var verdict,cls;
-    if(score>=0.62){verdict="الترجمة راجعة قريبة من الأصل.";cls="ok"}
-    else if(score>=0.42){verdict="قريبة، بس فيه اختلاف — راجع المواضع اللي مش متطابقة.";cls=""}
+    if(score>=0.55){verdict="الترجمة راجعة قريبة من الأصل.";cls="ok"}
+    else if(score>=0.35){verdict="قريبة، بس فيه اختلاف — راجع المواضع اللي مش متطابقة.";cls=""}
     else {verdict="الترجمة رجعت مختلفة عن الأصل بشكل واضح. راجعها قبل ما تستخدمها.";cls="warn"}
     box.hidden=false;box.className="checkbox";box.innerHTML="";
     var p1=document.createElement("div");p1.className="vb "+cls; p1.textContent=verdict+" (تشابه "+Math.round(score*100)+"٪)";
