@@ -460,16 +460,22 @@ function countUp(){$("count").textContent=$("src").value.length}
 function copyOut(){
   var t=$("dst").value;
   if(!t){toast("مفيش ترجمة تنسخها");return}
-  var done=function(){toast("اتنقلت ✓")};
+  var ok=function(){toast("اتنقلت ✓")};
+  var fail=function(){
+    var d=$("dst");d.focus();try{d.setSelectionRange(0,d.value.length)}catch(e){}
+    toast("مقدرتش أنسخ لوحدي — النص محدد، دوس عليه واختار نسخ");
+  };
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t,done)});
-  }else fallbackCopy(t,done);
+    navigator.clipboard.writeText(t).then(ok,function(){legacyCopy(t)?ok():fail()});
+  }else{legacyCopy(t)?ok():fail()}
 }
-function fallbackCopy(t,done){
+function legacyCopy(t){
   var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.top="-1000px";
   document.body.appendChild(ta);ta.select();
-  try{document.execCommand("copy");done()}catch(e){toast("النسخ مش راضي يشتغل — حدد النص وانسخه بإيدك")}
+  var ok=false;
+  try{ok=document.execCommand("copy")}catch(e){ok=false}
   document.body.removeChild(ta);
+  return ok;
 }
 
 /* ---------- wire up ---------- */
