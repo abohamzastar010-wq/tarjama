@@ -356,6 +356,7 @@ function translate(){
     if(r.eng==="mymemory")extra=" — بمحرك احتياطي";
     else if(r.eng==="mixed")extra=" — اتقسمت على أكتر من محرك";
     hint("خلص في "+secs+" ثانية"+(st.from==="auto"&&r.detected?" — اللغة: "+nameOf(r.detected):"")+extra);
+    if(st.from==="auto"&&r.detected&&r.detected===st.to)hint("النص اللي كتبته أصلاً "+nameOf(st.to)+" — مفيش ترجمة. غيّر اللغة اللي بترجم إليها.",true);
     if(r.eng==="mymemory"||r.eng==="mixed"){
       warnbox("الترجمة دي اتعملت بمحرك احتياطي أقل دقة من جوجل، عشان جوجل رفضت الطلب دلوقتي. راجعها كويس قبل ما تستخدمها.");
     }
@@ -409,7 +410,7 @@ function checkBack(){
 
 /* ---------- voice input ---------- */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-var rec=null,listening=false,baseText="";
+var rec=null,listening=false,baseText="",micTimer=null;
 function micLang(){
   if(st.from!=="auto")return st.from==="zh-CN"?"zh-CN":st.from==="zh-TW"?"zh-TW":st.from;
   return "ar-EG";
@@ -423,7 +424,7 @@ function micStart(){
   rec.continuous=false;
   rec.interimResults=true;
   rec.maxAlternatives=1;
-  rec.onstart=function(){listening=true;$("micBtn").classList.add("on");hint("بسمع "+(micLang()==="ar-EG"?"بالعربي":"بـ"+nameOf(micLang()))+"… اتكلم، وبعد ما تسكت هينزل الكلام في الصندوق.")};
+  rec.onstart=function(){clearTimeout(micTimer);listening=true;$("micBtn").classList.add("on");hint("بسمع "+(micLang()==="ar-EG"?"بالعربي":"بـ"+nameOf(micLang()))+"… اتكلم، وبعد ما تسكت هينزل الكلام في الصندوق.")};
   rec.onresult=function(ev){
     var fin="",intr="";
     for(var i=ev.resultIndex;i<ev.results.length;i++){
@@ -436,7 +437,7 @@ function micStart(){
     if(fin){baseText=$("src").value;hint("اتنقل. راجعه وعدّل لو محتاج، وبعدين دوّس ترجم.")}
   };
   rec.onerror=function(ev){
-    listening=false;$("micBtn").classList.remove("on");
+    clearTimeout(micTimer);listening=false;$("micBtn").classList.remove("on");
     var e=ev.error;
     if(e==="not-allowed"||e==="service-not-allowed")hint("محتاج تسمح للمتصفح يستخدم المايك. من إعدادات الموقع في كروم.",true);
     else if(e==="network")hint("التعرّف على الكلام محتاج نت، والنت مش واصل.",true);
@@ -445,10 +446,13 @@ function micStart(){
     else hint("المايك وقف ("+e+"). جرّب تاني.",true);
   };
   rec.onend=function(){
-    listening=false;$("micBtn").classList.remove("on");
+    clearTimeout(micTimer);listening=false;$("micBtn").classList.remove("on");
     if($("hint").textContent.indexOf("بسمع")===0)hint("خلص التسجيل. راجع النص، وبعدين دوّس ترجم.");
   };
-  try{rec.start()}catch(e){hint("المايك مش راضي يبدأ. اقفل الصفحة وافتحها تاني.",true)}
+  hint("بفتح المايك… لو ظهرت رسالة إذن من المتصفح اقبلها.");
+  clearTimeout(micTimer);
+  micTimer=setTimeout(function(){if(!listening)hint("المايك مش بيرد. اقبل إذن المايك من المتصفح، أو اتأكد من إعدادات الموقع في كروم.",true)},8000);
+  try{rec.start()}catch(e){clearTimeout(micTimer);hint("المايك مش راضي يبدأ. اقفل الصفحة وافتحها تاني.",true)}
 }
 
 /* ---------- misc ui ---------- */
