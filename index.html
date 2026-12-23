@@ -23,7 +23,10 @@ body{overscroll-behavior:none}
 .hero h1{font-size:40px;margin:0;line-height:1.15}
 .hero p{margin:6px 0 0;font-size:15px;color:#cbc3b4}
 .langbar{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:stretch;margin-top:14px}
-.langbtn{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:right;font:inherit;color:var(--ink);min-height:62px;display:flex;flex-direction:column;justify-content:center;gap:2px;cursor:pointer}
+.langbtn{background:var(--card);border:1.5px solid #dcd2bf;box-shadow:0 1px 2px rgba(25,25,25,.05);border-radius:16px;padding:9px 11px;text-align:right;font:inherit;color:var(--ink);min-height:64px;display:flex;flex-direction:row;align-items:center;gap:6px;cursor:pointer}
+.langtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.chev{color:#a79f8e;display:flex;align-items:center;flex:0 0 auto}
+.chev svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .langbtn .lbl{font-size:12px;color:var(--muted)}
 .langbtn .val{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .swap{background:var(--teal-soft);border:1px solid var(--line);border-radius:16px;color:var(--teal);font-size:20px;line-height:1;cursor:pointer;min-height:62px}
@@ -90,13 +93,15 @@ textarea::placeholder{color:#b6ae9e}
 
   <div class="langbar">
     <button class="langbtn" id="fromBtn" aria-label="اللغة الأصلية">
-      <span class="lbl">من</span><span class="val" id="fromVal">كشف تلقائي</span>
+      <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      <span class="langtx"><span class="lbl">من</span><span class="val" id="fromVal">كشف تلقائي</span></span>
     </button>
     <button class="swap" id="swapBtn" aria-label="عكس اللغتين">
       <svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
     </button>
     <button class="langbtn" id="toBtn" aria-label="اللغة المترجم إليها">
-      <span class="lbl">إلى</span><span class="val" id="toVal">العربية</span>
+      <span class="langtx"><span class="lbl">إلى</span><span class="val" id="toVal">العربية</span></span>
+      <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
     </button>
   </div>
 
@@ -575,6 +580,7 @@ $("src").addEventListener("input",countUp);
 $("micBtn").onclick=function(){if(listening)micStop();else micStart()};
 if(!SR){$("micBtn").style.display="none"}
 document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!$("sheet").hidden){closeSheet();return}
   if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();translate()}
 });
 load();paint();countUp();
